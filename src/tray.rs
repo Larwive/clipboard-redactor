@@ -1,22 +1,21 @@
 use tray_icon;
 
-use tray_icon::Icon;
+use tray_icon::{Icon, TrayIcon, TrayIconBuilder, menu::Menu};
 
-fn make_icon() -> Icon {
-    let (w, h) = (32u32, 32u32);
-    let rgba: Vec<u8> = (0..w * h).flat_map(|_| [220, 40, 40, 255]).collect();
-    Icon::from_rgba(rgba, w, h).expect("valid icon data")
+fn load_icon() -> Icon {
+    let img = image::load_from_memory(include_bytes!("../icon/clipboard-redactor_32.png"))
+        .expect("valid png")
+        .into_rgba8();
+    let (w, h) = img.dimensions();
+    Icon::from_rgba(img.into_raw(), w, h).expect("valid icon data")
 }
 
-pub fn create_tray_icon() -> tray_icon::TrayIcon{
-    use tray_icon::{TrayIconBuilder, menu::Menu,Icon};
-    let icon = make_icon();
-    let tray_menu = Menu::new();
-    let tray_icon = TrayIconBuilder::new()
-        .with_menu(Box::new(tray_menu))
-        .with_tooltip("system-tray - tray icon library!")
-        .with_icon(icon)
+pub fn create_tray_icon() -> TrayIcon {
+    TrayIconBuilder::new()
+        .with_menu(Box::new(Menu::new()))
+        .with_tooltip("Clipboard Redactor")
+        .with_icon(load_icon())
+        .with_icon_as_template(true) // macOS only; ignored elsewhere
         .build()
-        .unwrap();
-    return tray_icon;
+        .unwrap()
 }
