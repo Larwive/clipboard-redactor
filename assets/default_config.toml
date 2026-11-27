@@ -1,0 +1,29 @@
+# Clipboard Redactor configuration
+# Rules are applied top to bottom. Edit this file, then use "Reload config" in the tray menu.
+
+version = 1
+
+# Each [[rules]] block is one find/replace rule.
+#   name           label shown in logs (matched text is never logged)
+#   pattern        regex by default, or plain text if literal is true
+#   replace        replacement text ($1, $2... refer to regex capture groups)
+#   disabled       true/false (default: false)
+#   literal        treat pattern as plain text (default: false)
+#   ignore_case    default: false
+
+[[rules]]
+name = "Email"
+pattern = '[\w.+-]+@[\w-]+\.[\w.-]+'
+replace = "[EMAIL]"
+
+# [[rules]]
+# name = "IPv4"
+# pattern = '\b(?:\d{1,3}\.){3}\d{1,3}\b'
+# replace = "[IP]"
+
+# [[rules]]
+# name = "Company name"
+# pattern = "Caps Corp"
+# replace = "[COMPANY]"
+# literal = true
+# ignore_case = false
