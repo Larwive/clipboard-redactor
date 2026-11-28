@@ -3,6 +3,8 @@ mod config;
 mod redact;
 mod tray;
 
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, RwLock};
 use tao::event::{Event, StartCause};
 use tao::event_loop::{ControlFlow, EventLoopBuilder};
 use tray_icon::menu::MenuEvent;
@@ -21,6 +23,13 @@ fn main() {
 
     let cfg = config::load();
     tracing::info!("config loaded, version {}", cfg.version);
+    let rules: clipboard::SharedRules =
+            Arc::new(RwLock::new(redact::compile(&cfg.rules)));
+    let active = Arc::new(AtomicBool::new(true));
+
+    clipboard::spawn_watcher(rules.clone(), active.clone(), || {
+            tracing::info!("clipboard redacted");
+        });
 
     #[allow(unused_mut)] // Only needed on macOS.
     let mut event_loop = EventLoopBuilder::<UserEvent>::with_user_event().build();
@@ -43,7 +52,6 @@ fn main() {
         *control_flow = ControlFlow::Wait;
 
         match event {
-            // Create the icon once the loop is running (required on macOS).
             Event::NewEvents(StartCause::Init) => {
                 tray = Some(tray::create_tray_icon());
             }
@@ -51,6 +59,8 @@ fn main() {
                 if let Some((_, ids)) = &tray {
                     if e.id == ids.open_config {
                         config::open_config_folder();
+                    } else if e.id == *ids.toggle.id() {
+                        active.store(ids.toggle.is_checked(), Ordering::Relaxed);
                     } else if e.id == ids.quit {
                         tray = None;
                         *control_flow = ControlFlow::Exit;
